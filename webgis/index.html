@@ -29,13 +29,23 @@
 </head>
 <body>
 <div id="banner" role="alert">
-  <b>PROTOTIPE EKSPLORASI &mdash; BELUM TERVALIDASI.</b>
+  <b>TINGKAT 0 (INTERNAL): PROTOTIPE EKSPLORASI &mdash; BELUM TERVALIDASI.</b>
   Tidak ada data lapangan Subang. Masker padi = SEA-Rice 2021 (belum diuji akurasi); hari dihitung dari penanda penurunan VH Sentinel-1 (detektor kausal D=4 dB) tanpa koreksi ke tanggal tanam; parameter belum dikunci.
   Jangan dipakai untuk keputusan atau diklaim sebagai akurat. Lihat PRAREGISTRASI.md.
 </div>
 <div id="wrap">
   <div id="map"></div>
   <div id="side">
+    <div class="ctl" style="background:#fff8e1;border-color:#e0c36a">
+      <b>Apa ini?</b>
+      <small style="color:#333">
+        Peta percobaan yang menandai sawah yang radarnya baru-baru ini menunjukkan tanda penggenangan (awal pengolahan tanah), dan menghitung hari sejak tanda itu.
+        Ini <b>bukan umur padi yang terbukti</b>, belum dibandingkan dengan data lapangan, dan galatnya belum diketahui. Satu kotak = sekitar 200 m, bisa berisi beberapa petak.
+      </small>
+      <div><small style="color:#333"><b>Cakupan:</b> hanya inti Subang (&plusmn;33&times;33 km, dataran utara), bukan seluruh kabupaten. Zona berbukit/pegunungan belum tercakup.</small></div>
+      <div><small><a href="https://github.com/dmsput/padi-webgis-subang/blob/main/KESIAPAN_PUBLIK.md" target="_blank" rel="noopener">Status kesiapan</a> &middot;
+        <a href="https://github.com/dmsput/padi-webgis-subang/issues/new" target="_blank" rel="noopener">Laporkan galat atau masukan</a></small></div>
+    </div>
     <h3>Hari sejak penanda penggenangan terakhir (detektor kausal)</h3>
     <div id="meta"><small>Memuat data...</small></div>
     <div id="leg"></div>
@@ -65,7 +75,7 @@
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const NAMA = {0:"Tidak dilaporkan",1:"Vegetatif-1 (≤40 hari)",2:"Vegetatif-2 (41–64)",3:"Generatif-1 (65–96)",4:"Generatif-2 (97–130)",5:"Kemungkinan panen/bera (>130)"};
+const NAMA = {0:"Tanpa penanda (tidak dilaporkan)",1:"≤40 hari sejak penanda",2:"41–64 hari",3:"65–96 hari",4:"97–130 hari",5:">130 hari (tidak ada penanda baru)"};
 const WARNA = {0:"#969696",1:"#a6d96a",2:"#1a9850",3:"#fdae61",4:"#d73027",5:"#746a5e"};
 function fitBanner(){ document.documentElement.style.setProperty('--bh', document.getElementById('banner').offsetHeight+'px'); }
 fitBanner(); addEventListener('resize', fitBanner);
@@ -105,7 +115,10 @@ fitBanner(); addEventListener('resize', fitBanner);
   document.getElementById('cb').addEventListener('change', render);
   const r = m.ringkas, tot = tot0;
   document.getElementById('meta').innerHTML =
-    `Data radar sampai <b>${m.terakhir_data}</b> &middot; tanggal acuan ${m.hari_ini} &middot; ${m.tgl.length} pengamatan (${[...new Set(m.orb)].join(', ')}).<br>
+    `Data radar sampai <b>${m.terakhir_data}</b> &middot; potret dihitung ${m.hari_ini} &middot; ${m.tgl.length} pengamatan (${[...new Set(m.orb)].join(', ')}).<br>
+     ${(() => { const u = Math.floor((Date.now()-Date.parse(m.terakhir_data))/864e5);
+        return u > 21 ? `<b class="warn">DATA USANG: pengamatan terakhir ${u} hari lalu. Hari-sejak-penanda di bawah adalah potret ${m.hari_ini} dan tidak bertambah.</b><br>`
+                      : `<small>Umur data: ${u} hari sejak pengamatan radar terakhir.</small><br>`; })()}
      Sel padi (masker) dengan deret: <b>${tot}</b>. Detektor kausal D=${(m.detektor&&m.detektor.D)||"?"} dB.`;
   render();
   const cv = document.getElementById('cv'), cx = cv.getContext('2d');

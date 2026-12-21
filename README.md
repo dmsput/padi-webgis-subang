@@ -52,7 +52,7 @@ Python 3.14 sistem (geopandas, numpy, pandas, scipy, scikit-learn, shapely, pypr
 `webgis/index.html` + `sel.json`: peta Leaflet grid 200 m inti Subang dengan banner "belum tervalidasi". Detektor kausal (penurunan VH ≥4 dB dari puncak 36 hari sebelumnya) dan hasil uji laju palsunya dijelaskan di `VALIDASI_DATA.md`. Jalankan lokal: `py -m http.server 8766 --directory webgis`. Data `sel.json` dihasilkan oleh `tools/webgis_hitung.py`, `tools/webgis_tambah_fraksi.py`, dan `tools/deteksi_terapkan.py 4` (butuh internet dan ±25 menit; masker SEA-Rice diunduh terpisah, lihat `tools/sea_rice_ubin.py`). Ini bukan G4.
 
 ## Pra-registrasi
-`PRAREGISTRASI.md` (draf v0.1, **belum dikunci**): algoritma tanggal tanam/usia/fase, sumber data dan aturan prapemrosesan, pembagian data berdasarkan blok dan musim, metrik, kriteria lulus/bersyarat/gagal, dan larangan. Kunci sebelum membuka data lapangan apa pun.
+`PRAREGISTRASI.md` (draf v0.2, **belum dikunci**; menambahkan detektor kausal A2, rencana sampel, dan kriteria kelayakan publik bertingkat): algoritma tanggal tanam/usia/fase, sumber data dan aturan prapemrosesan, pembagian data berdasarkan blok dan musim, metrik, kriteria lulus/bersyarat/gagal, dan larangan. Kunci sebelum membuka data lapangan apa pun.
 
 ## Berkas
 - `VALIDASI_TEORI.md` — registri klaim teori dan metode beserta status verifikasi
@@ -60,6 +60,8 @@ Python 3.14 sistem (geopandas, numpy, pandas, scipy, scikit-learn, shapely, pypr
 - `VALIDASI_DATA.md` — protokol validasi data, data lapangan, dan kriteria pra-registrasi
 - `tools/cek_akses_data.py` — skrip uji akses katalog (hanya metadata)
 - `PRAREGISTRASI.md` — spesifikasi algoritma, kriteria lulus/gagal, dan kriteria kelayakan publik (draf, belum dikunci)
+- `KESIAPAN_PUBLIK.md` — papan status tiap syarat kelayakan publik (saat ini tingkat 0)
+- `tools/perbarui.py` dan `.github/workflows/perbarui.yml` — pembaruan data otomatis (manual dari tab Actions; belum dijadwalkan)
 - `webgis/` — dashboard statis (Leaflet) dan datanya
 
 ## Lisensi dan atribusi data

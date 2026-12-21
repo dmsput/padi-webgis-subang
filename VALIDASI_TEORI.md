@@ -130,3 +130,10 @@ Diperbarui: 2026-12-21 (putaran G0 pertama).
 | Boschetti dkk. 2017 (PhenoRice asli), catatan CNR IRIS | HTTP 403; tidak dilewati | T9 |
 | Repositori MIT (padi Sri Lanka); tinjauan petak petani kecil di Cardiff ORCA | HTTP 405 dan 403 (versi MDPI Özdoğan 2025 terbaca lewat PDF) | T11 |
 | Disertasi Ramadhani; dokumen RIICE Indonesia | Belum dicoba dibaca | T10, T11, T15 |
+
+## Evaluasi daftar rujukan "Model AI panen padi" (2026-12-21)
+Dua berkas panduan tanpa sumber (v1: model dan data minimal; v2: ditambah 8 repositori GitHub) dinilai dengan standar proyek ini. **Status: TIDAK dapat dijadikan bukti; hanya inspirasi.**
+- Klaim model (RF/XGBoost/LSTM "paling umum", SHAP, "platform terintegrasi") tanpa sumber, data, atau angka. Yang sejalan dengan literatur yang sudah dibaca: Thorp 2021 (LSTM 75,9% vs ≤63,3% non-deep, klasifikasi tahap, 21.696 titik), Özdoğan 2025 (RF distrik, RMSE 451 kg/ha), Setiyono 2018, Pazhanivelan 2019.
+- Delapan repositori diperiksa lewat API GitHub tanpa mengunduh/menjalankan kode: semua ada; 6 tanpa lisensi (tidak boleh diadaptasi), hanya MIT (sujikathir) dan Unlicense (Linc2427); semuanya kecil, tugas kuliah atau tantangan (EY, Vietnam); tidak ada satu pun untuk Subang. Notebook satelit memakai `train_test_split` acak (risiko kebocoran; akurasi 1,0 pada klasifikasi; R² 0,94–0,98 vs 0,25–0,63). sujikathir hanya klasifikasi (bukan prakiraan hasil seperti klaimnya). abidhasanrafi: data rahasia, tidak reproduksibel. Furqan3355: tidak ada YOLO/ResNet di README, nama berkas, maupun kata kunci; klaim tidak terbukti.
+- Batas pemeriksaan: notebook tidak dibaca penuh; hanya keberadaan, lisensi, jenis model, skema pembagian data, dan metrik tercetak.
+- Konsekuensi untuk proyek: G5 (hasil panen) dan "perkiraan waktu panen" tetap tahap setelah G3 dengan pra-registrasi sendiri; tidak menyalin kode tanpa lisensi; pembagian per blok dan musim wajib.

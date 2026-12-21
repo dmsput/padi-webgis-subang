@@ -1,0 +1,66 @@
+name: Perbarui data dashboard (manual)
+
+# Dijalankan MANUAL dari tab Actions. Penjadwalan mingguan sengaja belum diaktifkan; lihat KESIAPAN_PUBLIK.md butir vii.
+# Untuk menjadwalkan (hanya setelah disetujui pemilik repositori), tambahkan di bawah "on:":
+#   schedule:
+#     - cron: "0 3 * * 1"   # tiap Senin 03:00 UTC
+on:
+  workflow_dispatch:
+    inputs:
+      paksa:
+        description: "Tulis ulang walau tidak ada pengamatan baru"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: perbarui
+  cancel-in-progress: false
+
+jobs:
+  perbarui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pasang paket
+        run: pip install --quiet numpy scipy rasterio pystac-client planetary-computer
+
+      - name: Hitung ulang deret dan penanda
+        run: |
+          if [ "${{ inputs.paksa }}" = "true" ]; then python tools/perbarui.py --paksa; else python tools/perbarui.py; fi
+
+      - name: Validasi keluaran
+        run: |
+          python - <<'EOF'
+          import json
+          d = json.load(open("webgis/sel.json"))
+          assert "meta" in d and "sel" in d and len(d["sel"]) > 5000, "sel.json tidak sehat"
+          print("OK:", len(d["sel"]), "sel; data sampai", d["meta"]["terakhir_data"], "; hilang:", d["meta"].get("hilang"))
+          EOF
+
+      - name: Commit bila berubah
+        id: komit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- webgis/sel.json; then echo "ubah=tidak" >> "$GITHUB_OUTPUT"; else
+            git add webgis/sel.json
+            git commit -m "Perbarui data dashboard otomatis ($(date -u +%F))"
+            git push
+            echo "ubah=ya" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Terbitkan dashboard
+        if: steps.komit.outputs.ubah == 'ya'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
