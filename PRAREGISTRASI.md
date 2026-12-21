@@ -1,6 +1,6 @@
 # Pra-registrasi: algoritma tanggal tanam, usia, dan fase padi sawah (Subang)
 
-**Status: DRAF v0.2 (2026-12-21), BELUM DIKUNCI.** (v0.2 menambahkan metode A2 kausal, rencana sampel, dan kriteria kelayakan publik; lihat log amendemen.) Dokumen ini berlaku mengikat hanya setelah bagian "Penguncian" (di akhir) diisi sebelum data lapangan apa pun dilihat. Draf ini ditulis oleh Claude atas permintaan pengguna; semua angka ambang adalah **usulan** yang boleh diubah **sebelum penguncian** dan tidak boleh diubah sesudahnya tanpa catatan amendemen.
+**Status: DRAF v0.3 (2026-12-21), BELUM DIKUNCI.** (v0.2 menambahkan metode A2 kausal, rencana sampel, dan kriteria kelayakan publik; v0.3 menambahkan analisis sekunder A3 dan strata sampelnya; lihat log amendemen.) Dokumen ini berlaku mengikat hanya setelah bagian "Penguncian" (di akhir) diisi sebelum data lapangan apa pun dilihat. Draf ini ditulis oleh Claude atas permintaan pengguna; semua angka ambang adalah **usulan** yang boleh diubah **sebelum penguncian** dan tidak boleh diubah sesudahnya tanpa catatan amendemen.
 
 Tujuan dokumen: menetapkan algoritma, sumber data, pembagian data, metrik, dan kriteria lulus/gagal **sebelum** ada data lapangan, sehingga ambang tidak disetel sesudah melihat hasil. Ini adalah koreksi langsung atas cacat skripsi lama (ambang EVI tidak pernah dinyatakan, validasi 20 titik purposif, kappa dipakai sebagai bukti akurasi). Dokumen turunan: `VALIDASI_TEORI.md` (bukti), `VALIDASI_DATA.md` (data dan hasil G1), `lapangan/PROTOKOL_LAPANGAN.md` (pengumpulan data).
 
@@ -11,6 +11,7 @@ Keputusan di bawah dipengaruhi oleh hasil berikut. **Tidak satu pun memakai data
 - Uji piksel G1: aturan offset Sentinel-2, fraksi optik bersih per piksel (Des 49,8% piksel tanpa pengamatan bersih; optik memadai hanya Mei–Okt), kewajaran Sentinel-1 RTC.
 - Eksplorasi VH 2024 pada masker sementara SEA-Rice: gabungan tiga orbit menurunkan jarak median antar pengamatan dari 12 ke 5,7 hari; minimum ganda terlihat pada 52% piksel padi (18% dengan satu orbit); **laju minimum palsu di kontrol 22–28% pada prominensi 3 dB dan 3–11% pada 4 dB**.
 - Detektor kausal (v0.2): kontrol 500 sel hutan + 500 sel permukiman pada skala 200 m (laju palsu 0,2% pada D=4 dB; rentang VH kontrol hanya ±1,5 dB) dan perbandingan dengan minimum retrospektif pada 1.500 sel padi murni (85–88% event dekat minimum pada D=4). **D=4 dipilih setelah melihat hasil D=2 yang memicu terlalu awal; itu amendemen pasca-hasil pada data eksplorasi, bukan pada data lapangan.**
+- Uji rata-rata VH pada piksel padi 10 m (v0.3; `VALIDASI_DATA.md`): kriteria terkunci K2 (tanpa pengenceran) dan K4 (presisi ≥80% pada sel baru) **gagal**; laju penanda turun bersama jumlah piksel padi (21% pada 60–119 piksel padi → 69% pada 300–359 → 93% pada ≥360); presisi internal ≥80% hanya pada ≥300 piksel padi. **Ambang ≥300 piksel dipilih setelah melihat hasil itu (pasca-hasil, data satelit, bukan lapangan)** dan dijadikan hipotesis A3 yang diuji lapangan (bagian 4.7), bukan hasil terbukti.
 Bagian eksplorasi itu dipakai hanya untuk memilih kandidat prosedur (bagian 4) dan syarat laju palsu (bagian 6); nilai akhir dipilih pada data latih lapangan, bukan dari eksplorasi.
 
 ## 1. Klaim yang boleh dan tidak boleh dibuat
@@ -71,13 +72,22 @@ Metode A (4.2) hanya mengenali minimum sesudah VH naik lagi (jeda 2–4 minggu) 
 7. Keluaran: tanggal event, hari sejak event, T̂_tanam, **umur data**, jumlah pengamatan; tanpa angka tunggal tanpa ketidakpastian.
 Kriteria A2 (data uji terkunci): (a) MAE(T̂_olah vs `tgl_olah`) ≤ 12 hari; (b) presisi ≥ 80% dan recall ≥ 80% event dalam ±21 hari dari `tgl_olah`; (c) kriteria 6.1 pada T̂_tanam. Lulus (a)+(b) tetapi tidak (c) → rilis hanya sebagai "indikator penggenangan", tanpa angka usia.
 
+### 4.7 Metode A3: analisis SEKUNDER untuk sel campuran (v0.3)
+Tujuan: menguji apakah cakupan peta dapat diperluas ke sel yang kini disembunyikan (campuran), karena hanya 39% sel cropland yang tercakup A2. **A3 tidak memengaruhi keputusan G3 untuk A2** dan tidak boleh ditampilkan di peta publik sebelum lulus kriteria di bawah.
+1. Strata A3: sel 200 m dengan **≥300 piksel padi SEA-Rice 10 m (≥75% sel)** yang tidak memenuhi syarat A2 (fraksi padi ≥90% dan permukiman/pohon ≤10%). Ambang 300 ditetapkan pasca-hasil eksplorasi satelit (bagian 0); ≈1.890 sel di inti Subang.
+2. Deret VH sel = **rata-rata daya linear hanya piksel padi (SEA-Rice >0)** yang valid dalam sel (sel dianggap valid bila piksel valid ≥50% piksel padinya), lalu seluruh prosedur A2 (4.6) tanpa perubahan; D dan δ₂ dibekukan dari A2 (tidak disetel ulang untuk A3).
+3. Unit evaluasi: **petak terpilih di dalam sel A3**; event sel dibandingkan dengan `tgl_olah` petak itu. Sel memuat beberapa petak dan sebagian piksel padi dapat berasal dari petak tetangga, sehingga galat A3 diharapkan ≥ galat A2; itu bagian dari yang diuji.
+4. Sampel: strata tambahan **≥24 petak di ≥6 blok** dari `lapangan/kandidat_lokasi_a3.csv` (6 blok × 5 utama + 3 cadangan, seed 13, tanpa hasil detektor), **di luar** total A2. Dari itu ≥12 petak di ≥3 blok disisihkan sebagai uji sebelum kunjungan pertama. Di bawah **≥15 petak uji dan ≥4 blok uji**, hasil A3 berlabel **tidak konklusif**. (Angka usulan.)
+5. Kriteria A3 (data uji A3 terkunci, dievaluasi sekali): (a) MAE(T̂_olah vs `tgl_olah`) ≤ 15 hari; (b) presisi ≥ 75% dan recall ≥ 75% event dalam ±21 hari; (c) pada `status_lokasi`, ≥85% petak A3 adalah sawah aktif/bera (bukan "bukan sawah"); (d) "tidak dilaporkan" ≤40% sel A3. Longgar sedikit dibanding A2 karena campuran; semua angka usulan.
+6. Hasil: lulus semua → sel A3 boleh ditampilkan **dengan kelas dan label terpisah** ("campuran, kurang andal") setelah syarat tingkat 1 (7b) terpenuhi untuk A2; gagal sebagian atau tidak konklusif → A3 tetap tidak ditampilkan dan hasilnya tetap dilaporkan. Ambang 300 piksel tidak boleh diubah sesudah data uji A3 dilihat (kecuali sebagai versi baru berlabel eksploratori).
+
 ## 5. Pembagian data (dikunci sebelum modeling)
 - Latih/validasi: ±60–70% petak; uji terkunci: ±30–40% petak per strata; **pemisahan berdasarkan blok spasial (desa atau kecamatan), bukan acak per petak**.
 - **Satu musim penuh** disisihkan seluruhnya untuk uji lintas musim (tidak dipakai untuk δ atau P).
 - Data uji hanya dievaluasi **sekali** per versi algoritma final. Hasil evaluasi uji tidak boleh dipakai untuk menyetel; bila dilihat lalu algoritma diubah, versi baru memerlukan data uji baru atau diberi label eksploratori.
 - Ukuran minimum agar hasil dinyatakan konklusif: **≥ 40 petak uji dan ≥ 6 blok spasial berbeda** per keluaran; di bawah itu semua hasil diberi label **tidak konklusif** apa pun nilainya. (Angka ini usulan; bukan dari literatur.)
 - Pembagian dibuat dengan seed tetap dan daftar petak uji disimpan sebagai berkas terpisah dengan hash sebelum modeling.
-- **Rencana sampel (v0.2):** total ±100–120 petak di ≥14 blok ruang (±2 km); ≥6 blok (≥40 petak) disisihkan sebagai uji **sebelum kunjungan pertama**, dipilih acak dengan seed tercatat dari `lapangan/kandidat_lokasi.csv` dan daftar tambahan dengan aturan yang sama. Pemilihan petak tidak boleh memakai hasil detektor atau kelas peta. Musim latih: rendeng 2026/27; **musim uji lintas musim: gadu 2027** (blok uji baru); konfirmasi tambahan: rendeng 2027/28. Strata minimal: sistem air (teknis/lainnya) dan posisi saluran (hulu/tengah/hilir).
+- **Rencana sampel (v0.2):** total ±100–120 petak di ≥14 blok ruang (±2 km); ≥6 blok (≥40 petak) disisihkan sebagai uji **sebelum kunjungan pertama**, dipilih acak dengan seed tercatat dari `lapangan/kandidat_lokasi.csv` dan daftar tambahan dengan aturan yang sama. Pemilihan petak tidak boleh memakai hasil detektor atau kelas peta. Musim latih: rendeng 2026/27; **musim uji lintas musim: gadu 2027** (blok uji baru); konfirmasi tambahan: rendeng 2027/28. Strata minimal: sistem air (teknis/lainnya) dan posisi saluran (hulu/tengah/hilir). **Strata A3 (v0.3):** tambahan ≥24 petak di ≥6 blok (`lapangan/kandidat_lokasi_a3.csv`), di luar total di atas; aturan pembagian, uji terkunci, dan label konklusif A3 ada di bagian 4.7 dan tidak memakai atau mengurangi petak A2.
 
 ## 6. Metrik dan kriteria lulus/gagal
 Galat = estimasi − acuan lapangan (hari; positif = estimasi terlalu lambat). Selang kepercayaan 95% dengan bootstrap **per blok spasial** (≥1000 ulangan).
@@ -129,6 +139,7 @@ Status per syarat dipantau di `KESIAPAN_PUBLIK.md`.
 5. Memakai peta sementara (SEA-Rice, WorldCover, IO-LULC) sebagai kebenaran lapangan.
 6. Memakai statistik BPS agregat sebagai kebenaran tanah (hanya uji kewajaran).
 7. Menyebut "akurat" tanpa angka galat dan selang kepercayaan.
+8. Menampilkan sel A3 (campuran) di peta publik, atau menyebut cakupan "seluruh sawah", sebelum lulus kriteria 4.7.
 
 ## 9. Batasan yang sudah diketahui
 - Hubungan minimum VH dengan tanggal pindah tanam di Subang belum terbukti; δ menyerap bias rata-rata, tetapi variasi petak (varietas, tabela vs tapin, genangan lama) tidak terhapus.
@@ -142,9 +153,10 @@ Status per syarat dipantau di `KESIAPAN_PUBLIK.md`.
 |---|---|---|---|---|
 | 0.1 | 2026-12-21 | Draf awal | — | Sebelum (belum ada data lapangan) |
 | 0.2 | 2026-12-21 | (1) Metode A2 kausal (bagian 4.6), D=4 dB; (2) rencana sampel 100–120 petak, ≥14 blok, musim uji gadu 2027 (bagian 5); (3) kriteria kelayakan publik bertingkat (bagian 7b) | A metode lama tidak melihat musim yang baru dimulai; D=4 dipilih **sesudah melihat hasil eksplorasi** (kontrol skala sel + perbandingan dengan minimum retrospektif), bukan data lapangan; syarat publik ditetapkan sebelum ada data lapangan | Sebelum data lapangan; **sesudah** data eksplorasi satelit |
+| 0.3 | 2026-12-21 | (1) Analisis sekunder A3 untuk sel campuran (bagian 4.7); (2) strata sampel A3 tambahan ≥24 petak/≥6 blok, daftar `kandidat_lokasi_a3.csv` (bagian 5); (3) larangan 8; (4) butir keterbukaan uji piksel padi (bagian 0) | Dashboard hanya mencakup 39% sel cropland; rata-rata piksel padi memperbaiki sel campuran tetapi kriteria terkunci K2/K4 gagal, jadi A3 diuji lapangan alih-alih dipakai; ambang ≥300 piksel dipilih **sesudah melihat hasil eksplorasi** | Sebelum data lapangan; **sesudah** data eksplorasi satelit; A2 tidak diubah |
 
 ## Penguncian (diisi pengguna sebelum data lapangan dibuka)
-Langkah: (1) baca dan ubah draf sampai setuju; (2) hitung SHA-256 berkas ini; (3) simpan hash dan tanggal di tempat yang tidak bisa Anda ubah sepihak (mis. kirim ke surel Anda sendiri, deposit OSF/Zenodo sebagai pra-registrasi, atau **tag git yang di-push ke repositori publik, mis. `prareg-v0.2`**, yang stempel waktunya dicatat GitHub); (4) baru sesudah itu akses data lapangan.
+Langkah: (1) baca dan ubah draf sampai setuju; (2) hitung SHA-256 berkas ini; (3) simpan hash dan tanggal di tempat yang tidak bisa Anda ubah sepihak (mis. kirim ke surel Anda sendiri, deposit OSF/Zenodo sebagai pra-registrasi, atau **tag git yang di-push ke repositori publik, mis. `prareg-v0.3`**, yang stempel waktunya dicatat GitHub); (4) baru sesudah itu akses data lapangan.
 
 | Item | Isi |
 |---|---|

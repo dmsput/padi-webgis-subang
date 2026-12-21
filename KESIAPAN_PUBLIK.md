@@ -7,10 +7,10 @@ Legenda: **SELESAI** = bukti ada | **SEBAGIAN** = sebagian dikerjakan | **BELUM*
 ## A. Prasyarat umum
 | # | Syarat | Status | Bukti/ketergantungan | Pelaku |
 |---|---|---|---|---|
-| P1 | Pra-registrasi v0.2 dibaca dan **dikunci** (hash/tag) sebelum kunjungan lapangan | BELUM | `PRAREGISTRASI.md` (draf v0.2); langkah penguncian di akhir dokumen | Pengguna |
+| P1 | Pra-registrasi v0.3 dibaca dan **dikunci** (hash/tag) sebelum kunjungan lapangan | BELUM | `PRAREGISTRASI.md` (draf v0.3, ditambah analisis sekunder A3); langkah penguncian di akhir dokumen | Pengguna |
 | P2 | Formulir lapangan diuji di ponsel | BELUM | `lapangan/form_petak_padi.xlsx` (lolos pyxform saja) | Pengguna |
 | P3 | Data batas sawah resmi (LBS) atau pengganti tervalidasi | MENUNGGU | `lapangan/PERMINTAAN_DATA.md` (draf, belum dikirim) | Pengguna |
-| P4 | Data lapangan rendeng 2026/27 (±100–120 petak, ≥14 blok) | BELUM | `lapangan/PANDUAN_FORM.md`, `kandidat_lokasi.csv` | Pengguna |
+| P4 | Data lapangan rendeng 2026/27 (±100–120 petak A2 di ≥14 blok, ditambah ≥24 petak A3) | BELUM | `lapangan/PANDUAN_FORM.md`, `kandidat_lokasi.csv` (A2) dan `kandidat_lokasi_a3.csv` (strata A3, ≥24 petak tambahan) | Pengguna |
 | P5 | Gerbang G0 (teori) dan G1 (data) lulus | SEBAGIAN | `VALIDASI_TEORI.md`, `VALIDASI_DATA.md`: T3 dan beberapa sumber primer belum terbaca; G1 butuh LBS dan titik lapangan | Claude dan pengguna |
 
 ## B. Tingkat 1 — rilis terbatas ("eksperimen")

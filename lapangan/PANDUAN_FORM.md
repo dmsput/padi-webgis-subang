@@ -1,6 +1,6 @@
 # Panduan formulir lapangan (ODK/KoboToolbox)
 
-Berkas: `form_petak_padi.xlsx` (XLSForm, lolos validasi pyxform 5.0.0; **belum diuji di ponsel**), `kandidat_lokasi.csv` (daftar kandidat). Dibuat dari `PROTOKOL_LAPANGAN.md`. Saya tidak mendaftarkan akun atau mengunggah apa pun; langkah-langkah di bawah Anda lakukan sendiri.
+Berkas: `form_petak_padi.xlsx` (XLSForm, lolos validasi pyxform 5.0.0; **belum diuji di ponsel**), `kandidat_lokasi.csv` (daftar kandidat A2) dan `kandidat_lokasi_a3.csv` (strata tambahan A3, sel campuran). Dibuat dari `PROTOKOL_LAPANGAN.md`. Saya tidak mendaftarkan akun atau mengunggah apa pun; langkah-langkah di bawah Anda lakukan sendiri.
 
 ## 1. Pasang formulir
 1. Buat akun di KoboToolbox (kf.kobotoolbox.org) atau pakai server ODK milik institusi. Data lokasi dan foto akan tersimpan di server itu: baca kebijakan privasinya dulu dan pastikan proyek **tidak publik**.
@@ -26,6 +26,7 @@ Juga ditambahkan `akurasi_tanggal` dan `sumber_tanggal` supaya tanggal dari inga
 
 ## 4. Memakai daftar kandidat
 `kandidat_lokasi.csv` berisi 8 blok ruang (±2 km) × 5 sel utama + 3 cadangan. Sel 200 m itu terdiri atas beberapa petak: pilih **satu petak terdekat dengan titik tengah** sel yang tepinya jelas dan luasnya ≥0,3 ha, lalu isi `id_sel` di formulir. Bila sel tidak dapat dicapai, pakai cadangan di blok yang sama dan tulis di catatan.
+- **Strata A3 (tambahan, PRAREGISTRASI 4.7):** `kandidat_lokasi_a3.csv` berisi 6 blok (C1–C6) × 5 sel utama + 3 cadangan, yaitu sel campuran yang kini tidak ditampilkan di peta (≥75% piksel padi tetapi ada permukiman/pohon atau fraksi padi <90%). Cara mengerjakannya **sama persis** dengan A2: satu petak terdekat titik tengah, tepi jelas, ≥0,3 ha, isi `id_sel`. Pilih petak yang **benar-benar di dalam sawah**; bila tidak ada sawah di sel itu, isi `status_lokasi` = bukan sawah (itu data yang kita perlukan, jangan diganti diam-diam). Aturan: `tools/kandidat_lokasi_a3.py` (seed 13). Berkas ini tambahan, bukan pengganti daftar A2.
 - Daftar dipilih **acak** dengan aturan tertulis di `tools/kandidat_lokasi.py` (seed 11) dan **tidak memakai hasil detektor**. Jangan membuka peta webgis untuk memilih atau memberi label petak; bila Anda melihat kelas peta lebih dulu, data lapangan tidak lagi independen.
 - Daftar hanya mencakup dataran utara (masker padi hanya meliputi inti 107,65–107,95°BT, 6,35–6,65°LS). Zona berbukit/pegunungan belum terwakili; itu keterbatasan, bukan kelengkapan.
 

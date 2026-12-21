@@ -52,11 +52,11 @@ Python 3.14 sistem (geopandas, numpy, pandas, scipy, scikit-learn, shapely, pypr
 `webgis/index.html` + `sel.json`: peta Leaflet grid 200 m inti Subang dengan banner "belum tervalidasi". Detektor kausal (penurunan VH ≥4 dB dari puncak 36 hari sebelumnya) dan hasil uji laju palsunya dijelaskan di `VALIDASI_DATA.md`. Jalankan lokal: `py -m http.server 8766 --directory webgis`. Data `sel.json` dihasilkan oleh `tools/webgis_hitung.py`, `tools/webgis_tambah_fraksi.py`, dan `tools/deteksi_terapkan.py 4` (butuh internet dan ±25 menit; masker SEA-Rice diunduh terpisah, lihat `tools/sea_rice_ubin.py`). Ini bukan G4.
 
 ## Pra-registrasi
-`PRAREGISTRASI.md` (draf v0.2, **belum dikunci**; menambahkan detektor kausal A2, rencana sampel, dan kriteria kelayakan publik bertingkat): algoritma tanggal tanam/usia/fase, sumber data dan aturan prapemrosesan, pembagian data berdasarkan blok dan musim, metrik, kriteria lulus/bersyarat/gagal, dan larangan. Kunci sebelum membuka data lapangan apa pun.
+`PRAREGISTRASI.md` (draf v0.3, **belum dikunci**; menambahkan detektor kausal A2, rencana sampel, kriteria kelayakan publik bertingkat, dan analisis sekunder A3 untuk sel campuran): algoritma tanggal tanam/usia/fase, sumber data dan aturan prapemrosesan, pembagian data berdasarkan blok dan musim, metrik, kriteria lulus/bersyarat/gagal, dan larangan. Kunci sebelum membuka data lapangan apa pun.
 
 ## Berkas
 - `VALIDASI_TEORI.md` — registri klaim teori dan metode beserta status verifikasi
-- `lapangan/form_petak_padi.xlsx`, `lapangan/kandidat_lokasi.csv`, `lapangan/PANDUAN_FORM.md` — formulir ODK/KoBo (lolos pyxform, belum diuji di ponsel), 64 kandidat lokasi acak, dan panduan
+- `lapangan/form_petak_padi.xlsx`, `lapangan/kandidat_lokasi.csv`, `lapangan/kandidat_lokasi_a3.csv`, `lapangan/PANDUAN_FORM.md` — formulir ODK/KoBo (lolos pyxform, belum diuji di ponsel), 64 + 48 kandidat lokasi acak (A2 dan strata A3), dan panduan
 - `VALIDASI_DATA.md` — protokol validasi data, data lapangan, dan kriteria pra-registrasi
 - `tools/cek_akses_data.py` — skrip uji akses katalog (hanya metadata)
 - `PRAREGISTRASI.md` — spesifikasi algoritma, kriteria lulus/gagal, dan kriteria kelayakan publik (draf, belum dikunci)
