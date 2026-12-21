@@ -240,3 +240,22 @@ Laporan pengguna: beberapa lahan yang tampak sawah di citra tidak berwarna. Diuk
 - Penyebab teknis: deret VH tiap sel dirata-ratakan dari **semua** piksel 200 m (`Resampling.average`), bukan hanya piksel padi, sehingga sel campuran terencerkan; pada uji skala sel, sel fraksi <70% hanya 6% yang berpenanda. Karena itu masker dan filter dipertahankan di 200 m. Cropland ≠ padi (ada palawija, bera); angka 13.852 adalah batas atas kasar.
 - Perbaikan dashboard: kotak pilihan "Tampilkan lahan yang tidak dianalisis" (arsiran oranye = campuran tersaring; magenta = cropland di luar masker, daftar statis `webgis/tak_tercakup.json`); kartu kotak menyebut alasan; panel Info menyebut 39%; tepi kotak dipertajam. **Belum** memperbaiki cakupan itu sendiri.
 - Opsi perbaikan nyata (belum dikerjakan; butuh amandemen pra-registrasi dan kalibrasi ulang D): rata-rata VH hanya pada piksel padi 10 m di dalam sel (bukan seluruh sel), atau analisis tingkat petak dengan batas LBS.
+
+### Uji rata-rata VH hanya pada piksel padi 10 m (2026-12-21): kriteria gagal, metode TIDAK diganti
+Pertanyaan: apakah menghitung VH sel hanya dari piksel padi SEA-Rice (bukan seluruh sel 200 m) memperluas cakupan tanpa menurunkan mutu? Skrip: `tools/uji_piksel_padi_ambil.py` (103 pengamatan, 0 gagal, ±21 menit; grid 10 m, 20×20 piksel per sel; himpunan: piksel padi, seluruh sel, subset acak 60 dan 200 piksel untuk kontrol berjumlah piksel setara), `tools/uji_piksel_padi_analisis.py` (kriteria dikunci di dalam skrip SEBELUM angka dilihat), `tools/uji_piksel_padi_pascahoc.py` (pasca-hasil). Tidak mengubah `sel.json`.
+
+**Hasil kriteria terkunci:**
+| Kriteria | Hasil | Status |
+|---|---|---|
+| K1 kontrol hutan/permukiman, D=4, ≤1% sel dengan event palsu, jumlah piksel setara (60 dan 200) | 0,2–0,4% di semua himpunan (seluruh sel: 0,2–0,4%) | LOLOS (syarat minimal 60 piksel padi) |
+| K2 tidak ada pengenceran: laju berpenanda tiap kelompok piksel ≥0,8× kelompok ≥360 piksel (93%) | 60–119 px: 21%; 120–239: 30%; 240–359: 61%; ≥360: 93% | **GAGAL** |
+| K3 tidak mundur: pada sel yang kini tampil, ≥90% tanggal penanda terakhir selisih ≤12 hari | 4.887/4.996 = 98%, median selisih 0 hari | LOLOS |
+| K4 presisi event vs minimum retrospektif pada sel baru ≥80% | 76% (1.500 sel baru acak; minimum yang punya event 62%) | **GAGAL** |
+
+**Keputusan:** sesuai aturan, semua kriteria harus terpenuhi → **metode piksel-padi tidak dipakai dan data terbit tidak diganti**.
+
+**Temuan:**
+- Rata-rata piksel padi jauh lebih baik daripada rata-rata seluruh sel pada sel campuran (berpenanda: 21% vs 2% pada 60–119 px; 30% vs 7% pada 120–239 px; rentang dinamis median 4,4 vs 2,2 dB), jadi pengenceran memang penyebab utama. Pada ≥360 px keduanya sama (93% vs 92%), sehingga sel yang kini tampil tidak berubah (K3).
+- Cakupan bila semua sel ≥60 piksel padi dipakai: 14.432 sel (kini 5.462 tampil); cropland WorldCover tercakup 88% (kini 39%). Tetapi **laju penanda turun mengikuti jumlah piksel padi** (22% pada 60–119 px → 69% pada 300–359 px → 81% pada ≥360 px), dan presisi hanya ≥80% pada ≥300 piksel (pasca-hasil: 70% / 76% / 78% / 79% / 83% / 75% untuk 60–119 / 120–179 / 180–239 / 240–299 / 300–359 / ≥360).
+- Penjelasan yang mungkin (belum bisa dibedakan tanpa data lapangan): (a) piksel padi pada sel jarang di masker SEA-Rice sebagian bukan padi (kesalahan komisi masker), (b) sawah dengan jadwal tanam tak serempak atau tidak digenangi pada periode ini, (c) derau lebih besar pada piksel sedikit. Presisi terhadap minimum retrospektif hanya konsistensi internal, bukan akurasi.
+- Opsi pasca-hasil (BUKAN kriteria terkunci, tidak diterapkan): ambang ≥300 piksel padi (≥75% sel) menambah ±1.890 sel baru (1.814 + 75) dengan presisi internal 83%; pemakaiannya baru sah bila diuji dengan data lapangan (usulan: masukkan beberapa petak kelas ini pada rencana sampel sebagai analisis sekunder).
