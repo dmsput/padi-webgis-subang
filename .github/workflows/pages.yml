@@ -1,0 +1,46 @@
+name: Terbitkan dashboard (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "webgis/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Periksa berkas dashboard
+        run: |
+          test -f webgis/index.html
+          test -f webgis/sel.json
+          python3 -c "import json; d=json.load(open('webgis/sel.json')); assert 'meta' in d and 'sel' in d; print('sel.json OK:', len(d['sel']), 'sel')"
+
+      - name: Atur Pages
+        uses: actions/configure-pages@v5
+
+      - name: Unggah artefak (folder webgis)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: webgis
+
+      - name: Terbitkan
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipe usia padi Subang (EKSPLORASI, tidak tervalidasi)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { margin:0; height:100%; font-family: system-ui, Segoe UI, sans-serif; }
+  #banner { background:#8a1c1c; color:#fff; padding:6px 12px; font-size:13px; line-height:1.35; }
+  #banner b { color:#ffd9d9; }
+  #wrap { position:absolute; top:var(--bh,64px); bottom:0; left:0; right:0; display:flex; }
+  #map { flex:1; }
+  #side { width:340px; padding:10px 12px; overflow:auto; background:#fafafa; border-left:1px solid #ccc; font-size:13px; }
+  h3 { margin:6px 0; font-size:14px; }
+  .leg { display:flex; align-items:center; gap:6px; margin:2px 0; }
+  .sw { width:16px; height:12px; border:1px solid #888; display:inline-block; }
+  table { border-collapse:collapse; width:100%; }
+  td { padding:2px 4px; border-bottom:1px solid #e3e3e3; vertical-align:top; }
+  td:first-child { color:#555; width:44%; }
+  #cv { width:100%; height:150px; background:#fff; border:1px solid #ccc; }
+  .leaflet-image-layer { image-rendering: pixelated; }
+  .ctl { background:#fff; border:1px solid #ddd; padding:6px 8px; margin:6px 0; }
+  .ctl label { display:block; margin:2px 0; }
+  .warn { color:#8a1c1c; }
+  small { color:#666; }
+  @media (max-width:760px){ #wrap{flex-direction:column;} #side{width:auto;height:45%;border-left:0;border-top:1px solid #ccc;} }
+</style>
+</head>
+<body>
+<div id="banner" role="alert">
+  <b>PROTOTIPE EKSPLORASI &mdash; BELUM TERVALIDASI.</b>
+  Tidak ada data lapangan Subang. Masker padi = SEA-Rice 2021 (belum diuji akurasi); hari dihitung dari penanda penurunan VH Sentinel-1 (detektor kausal D=4 dB) tanpa koreksi ke tanggal tanam; parameter belum dikunci.
+  Jangan dipakai untuk keputusan atau diklaim sebagai akurat. Lihat PRAREGISTRASI.md.
+</div>
+<div id="wrap">
+  <div id="map"></div>
+  <div id="side">
+    <h3>Hari sejak penanda penggenangan terakhir (detektor kausal)</h3>
+    <div id="meta"><small>Memuat data...</small></div>
+    <div id="leg"></div>
+    <div class="ctl">
+      <label>Fraksi padi SEA-Rice minimum: <b id="vf">90</b>%<br><input id="rf" type="range" min="50" max="100" step="5" value="90" style="width:100%"></label>
+      <label><input id="cb" type="checkbox" checked> Sembunyikan sel dengan permukiman &gt;10% atau pohon &gt;10% (WorldCover 2021)</label>
+      <small>Penyaring memakai peta tutupan lahan sementara yang juga belum divalidasi; hanya mengurangi sel yang jelas bukan sawah.</small>
+      <div id="cnt"></div>
+    </div>
+    <h3>Sel terpilih (~200 m)</h3>
+    <div id="info"><small>Klik sel berwarna pada peta.</small></div>
+    <canvas id="cv" width="640" height="300"></canvas>
+    <small>Garis: VH relatif per orbit (dB) tiap pengamatan; titik ungu = minimum terpilih.</small>
+    <h3>Cara baca</h3>
+    <small>
+      Hari = hari sejak penanda penggenangan terakhir: VH halus turun ≥4 dB dari puncak 36 hari sebelumnya, hanya memakai data sampai hari acuan (proksi, bukan HST terbukti). Pada sel dengan fraksi padi <90% sinyal sering tidak terdeteksi karena petak bercampur. Kelas fase memakai jendela LAPAN (T4) hanya sebagai ilustrasi; jendela itu belum diuji di Subang.
+      Sel kelabu = tidak dilaporkan (pengamatan kurang atau tidak ada minimum yang jelas). Sel tanpa warna bukan padi menurut masker, atau datanya tidak cukup.
+      Pada uji eksplorasi, 22&ndash;28% piksel kontrol non-padi juga menampilkan minimum palsu pada ambang 3 dB.
+    </small>
+    <h3>Sumber data</h3>
+    <small>
+      Radar: Contains modified Copernicus Sentinel data (2025&ndash;2026), via Microsoft Planetary Computer. Masker sawah sementara: SEA-Rice-Ci10 (CC BY 4.0). Tutupan lahan: ESA WorldCover 2021 (CC BY 4.0).
+      Basemap: Esri World Imagery dan OpenStreetMap. Kode dan dokumen validasi: repositori GitHub proyek ini.
+      <b>Bukan data resmi; jangan dipakai untuk keputusan.</b>
+    </small>
+  </div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const NAMA = {0:"Tidak dilaporkan",1:"Vegetatif-1 (≤40 hari)",2:"Vegetatif-2 (41–64)",3:"Generatif-1 (65–96)",4:"Generatif-2 (97–130)",5:"Kemungkinan panen/bera (>130)"};
+const WARNA = {0:"#969696",1:"#a6d96a",2:"#1a9850",3:"#fdae61",4:"#d73027",5:"#746a5e"};
+function fitBanner(){ document.documentElement.style.setProperty('--bh', document.getElementById('banner').offsetHeight+'px'); }
+fitBanner(); addEventListener('resize', fitBanner);
+(async () => {
+  const D = await (await fetch('sel.json')).json();
+  const m = D.meta, S = D.sel;
+  const lon0 = m.core[0], latTop = m.core[3], cell = m.cell, NR = m.nr, NC = m.nc;
+  const map = L.map('map').setView([(m.core[1]+m.core[3])/2, (m.core[0]+m.core[2])/2], 11);
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'&copy; OpenStreetMap'});
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    {maxZoom:18, attribution:'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
+  sat.addTo(map);
+  L.control.layers({'Citra satelit (Esri)':sat, 'Peta jalan (OSM)':osm}, null, {position:'topright'}).addTo(map);
+  const bounds = [[latTop-NR*cell, lon0],[latTop, lon0+NC*cell]];
+  const tot0 = Object.keys(S).length;
+  const WRGB = {0:[150,150,150],1:[166,217,106],2:[26,152,80],3:[253,174,97],4:[215,48,39],5:[116,106,94]};
+  const SC = 8, off = document.createElement('canvas'); off.width = NC*SC; off.height = NR*SC;
+  const ov = L.imageOverlay('', bounds, {opacity:0.85, interactive:false}).addTo(map);
+  L.rectangle(bounds, {color:'#555', weight:1, fill:false, dashArray:'4'}).addTo(map);
+  function lolos(rec, fmin, cb) { return rec.f >= fmin && !(cb && (rec.b > 10 || rec.t > 10)); }
+  function render() {
+    const fmin = +document.getElementById('rf').value, cb = document.getElementById('cb').checked;
+    document.getElementById('vf').textContent = fmin;
+    const g = off.getContext('2d'); g.clearRect(0,0,off.width,off.height);
+    const hit = {0:0,1:0,2:0,3:0,4:0,5:0}; let tot = 0;
+    for (const key in S) {
+      const rec = S[key]; if (!lolos(rec, fmin, cb)) continue;
+      const p = +key, rr = Math.floor(p/NC), c = p%NC, w = WRGB[rec.k];
+      g.fillStyle = `rgba(${w[0]},${w[1]},${w[2]},0.8)`; g.fillRect(c*SC, rr*SC, SC, SC); hit[rec.k]++; tot++;
+    }
+    ov.setUrl(off.toDataURL());
+    document.getElementById('leg').innerHTML = [1,2,3,4,5,0].map(k =>
+      `<div class="leg"><span class="sw" style="background:${WARNA[k]}"></span>${NAMA[k]} &mdash; ${hit[k]} sel (${tot?Math.round(100*hit[k]/tot):0}%)</div>`).join('');
+    document.getElementById('cnt').innerHTML = `<small>Sel ditampilkan: <b>${tot}</b> dari ${tot0}</small>`;
+  }
+  document.getElementById('rf').addEventListener('input', render);
+  document.getElementById('cb').addEventListener('change', render);
+  const r = m.ringkas, tot = tot0;
+  document.getElementById('meta').innerHTML =
+    `Data radar sampai <b>${m.terakhir_data}</b> &middot; tanggal acuan ${m.hari_ini} &middot; ${m.tgl.length} pengamatan (${[...new Set(m.orb)].join(', ')}).<br>
+     Sel padi (masker) dengan deret: <b>${tot}</b>. Detektor kausal D=${(m.detektor&&m.detektor.D)||"?"} dB.`;
+  render();
+  const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+  const td = m.tgl.map(s => Date.parse(s)/864e5);
+  let mark = null;
+  function gambar(rec) {
+    cx.clearRect(0,0,cv.width,cv.height);
+    const pts = rec.seri.map((v,i)=>v==null?null:[td[i], v/100, m.orb[i]]).filter(Boolean);
+    if (!pts.length) return;
+    const x0=td[0], x1=td[td.length-1]+1, ys=pts.map(p=>p[1]), y0=Math.min(...ys)-1, y1=Math.max(...ys)+1;
+    const X = t => 40+(t-x0)/(x1-x0)*(cv.width-50), Y = v => cv.height-25-(v-y0)/(y1-y0)*(cv.height-40);
+    cx.strokeStyle='#ddd'; cx.fillStyle='#666'; cx.font='16px sans-serif';
+    for (let v=Math.ceil(y0); v<=y1; v+=3) { cx.beginPath(); cx.moveTo(40,Y(v)); cx.lineTo(cv.width-10,Y(v)); cx.stroke(); cx.fillText(v, 4, Y(v)+5); }
+    const bulan = new Date(x0*864e5); bulan.setUTCDate(1);
+    for (let d=new Date(bulan); d.getTime()/864e5<x1; d.setUTCMonth(d.getUTCMonth()+3)) {
+      const t = d.getTime()/864e5; if (t<x0) continue;
+      cx.fillText(d.toISOString().slice(2,7), X(t)-18, cv.height-6);
+    }
+    cx.strokeStyle='#2a6db0'; cx.lineWidth=2; cx.beginPath();
+    pts.forEach((p,i)=>{ i?cx.lineTo(X(p[0]),Y(p[1])):cx.moveTo(X(p[0]),Y(p[1])); }); cx.stroke();
+    cx.fillStyle='#2a6db0'; pts.forEach(p=>{ cx.beginPath(); cx.arc(X(p[0]),Y(p[1]),2.5,0,7); cx.fill(); });
+    if (rec.min) { const t = Date.parse(rec.min)/864e5; cx.strokeStyle='#8a2be2'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(X(t),10); cx.lineTo(X(t),cv.height-22); cx.stroke(); }
+  }
+  map.on('click', e => {
+    const c = Math.floor((e.latlng.lng-lon0)/cell), rr = Math.floor((latTop-e.latlng.lat)/cell);
+    if (c<0||rr<0||c>=NC||rr>=NR) return;
+    const p = rr*NC+c, rec = S[p];
+    if (mark) map.removeLayer(mark);
+    mark = L.rectangle([[latTop-(rr+1)*cell, lon0+c*cell],[latTop-rr*cell, lon0+(c+1)*cell]], {color:'#000', weight:2, fill:false}).addTo(map);
+    const info = document.getElementById('info');
+    if (!rec) { info.innerHTML = '<small>Sel ini bukan padi menurut masker sementara, atau datanya kurang dari 15 pengamatan.</small>'; cx.clearRect(0,0,cv.width,cv.height); return; }
+    const umurData = Math.round((Date.parse(m.hari_ini)-Date.parse(rec.ultimo))/864e5);
+    info.innerHTML = `<table>
+      <tr><td>Kelas</td><td><span class="sw" style="background:${WARNA[rec.k]}"></span> ${NAMA[rec.k]}</td></tr>
+      <tr><td>Penanda genangan terakhir</td><td>${rec.ev||'<span class="warn">tidak terdeteksi</span>'} (total ${rec.nev||0} dalam periode)</td></tr><tr><td>Minimum retrospektif</td><td>${rec.min||'—'}</td></tr>
+      <tr><td>Hari sejak penanda</td><td>${rec.evh!=null?rec.evh+' hari (proksi, galat tidak diketahui)':'—'}</td></tr><tr><td>Fraksi padi / komposisi</td><td>${rec.f}% padi · ${rec.c}% cropland · ${rec.b}% permukiman · ${rec.t}% pohon</td></tr>
+      <tr><td>Pengamatan valid</td><td>${rec.n} total, ${rec.n120} dalam 120 hari terakhir</td></tr>
+      <tr><td>Umur data</td><td>${umurData} hari (pengamatan terakhir ${rec.ultimo})</td></tr>
+      <tr><td>Selang kepercayaan</td><td class="warn">belum ada (butuh data lapangan)</td></tr></table>`;
+    gambar(rec);
+  });
+})().catch(err => { document.getElementById('meta').textContent = 'Gagal memuat: '+err; });
+</script>
+</body>
+</html>

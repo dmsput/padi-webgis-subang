@@ -1,0 +1,13 @@
+# lingkungan dan data besar/sementara (tidak boleh diunggah)
+.venv/
+data_sementara/
+lapangan/data/
+__pycache__/
+*.pyc
+*.npz
+*.zip
+*.tif
+.claude/
+# berkas lokal
+*.log
+Thumbs.db
