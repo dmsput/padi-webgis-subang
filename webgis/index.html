@@ -37,6 +37,10 @@
   #cell dl { display:grid; grid-template-columns:auto 1fr; gap:3px 12px; margin:10px 0 6px; font-size:12.5px; }
   #cell dt { color:var(--mut); } #cell dd { margin:0; }
   #cv { width:100%; height:120px; border:1px solid var(--line); border-radius:8px; background:#fff; margin-top:6px; }
+  details.tech { margin-top:8px; border-top:1px solid var(--line); padding-top:6px; }
+  details.tech summary { cursor:pointer; font-size:12.5px; font-weight:600; color:#1857b6; }
+  details.tech dl { margin:6px 0 0; }
+  .warn { color:var(--warn); }
   .note { font-size:11.5px; color:var(--warn); margin-top:6px; }
   #drawer { position:fixed; top:calc(var(--hdr) + var(--strip)); right:0; bottom:0; width:380px; max-width:100%; background:#fff; border-left:1px solid var(--line); z-index:1200; transform:translateX(105%); transition:transform .2s; overflow:auto; padding:14px 16px 24px; font-size:13.5px; line-height:1.5; box-shadow:-6px 0 20px rgba(0,0,0,.12); }
   #drawer.open { transform:none; }
@@ -214,6 +218,15 @@ if (innerWidth < 760) $('legend').removeAttribute('open');
       </dl>
       <canvas id="cv"></canvas>
       <div class="lbl" style="font-size:11.5px">Biru: VH relatif per orbit (dB). Garis merah muda: tanda terakhir.</div>
+      <details class="tech"><summary>Detail teknis</summary>
+        <dl>
+          <dt>Penanda terakhir</dt><dd>${rec.ev ? tglID(rec.ev) : 'tidak ada'}</dd>
+          <dt>Minimum retrospektif</dt><dd>${rec.min ? tglID(rec.min) : '—'} <span class="lbl">(cadangan, butuh VH naik lagi)</span></dd>
+          <dt>Pengamatan valid</dt><dd>${rec.n} total, ${rec.n120} dalam 120 hari terakhir</dd>
+          <dt>Komposisi</dt><dd>${rec.f}% padi · ${rec.c}% cropland · ${rec.b}% permukiman · ${rec.t}% pohon</dd>
+          <dt>Selang kepercayaan</dt><dd class="warn">belum ada (butuh data lapangan)</dd>
+        </dl>
+      </details>
       <div class="note">Hari adalah proksi, bukan umur padi terbukti. Galat belum diketahui (butuh data lapangan).</div>`;
     gambar(rec, $('cv'));
   });
