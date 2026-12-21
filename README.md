@@ -61,7 +61,7 @@ Python 3.14 sistem (geopandas, numpy, pandas, scipy, scikit-learn, shapely, pypr
 - `tools/cek_akses_data.py` — skrip uji akses katalog (hanya metadata)
 - `PRAREGISTRASI.md` — spesifikasi algoritma, kriteria lulus/gagal, dan kriteria kelayakan publik (draf, belum dikunci)
 - `KESIAPAN_PUBLIK.md` — papan status tiap syarat kelayakan publik (saat ini tingkat 0)
-- `tools/perbarui.py` dan `.github/workflows/perbarui.yml` — pembaruan data otomatis (manual dari tab Actions; belum dijadwalkan)
+- `tools/perbarui.py` dan `.github/workflows/perbarui.yml` — pembaruan data otomatis (terjadwal tiap Senin 03:00 UTC dan bisa manual dari tab Actions)
 - `webgis/` — dashboard statis (Leaflet) dan datanya
 
 ## Lisensi dan atribusi data

@@ -26,7 +26,7 @@ Legenda: **SELESAI** = bukti ada | **SEBAGIAN** = sebagian dikerjakan | **BELUM*
 | # | Syarat | Status | Bukti/ketergantungan | Perkiraan |
 |---|---|---|---|---|
 | vi | Uji lintas musim lulus pada ≥2 musim | MENUNGGU | gadu 2027 dan rendeng 2027/28 | ± Apr 2028 |
-| vii | Pipeline otomatis ≥8 minggu tanpa kegagalan tak tertangani | SEBAGIAN | `tools/perbarui.py` dan workflow `perbarui.yml` (jalankan manual; **belum terjadwal**) | 8 minggu sesudah dijadwalkan |
+| vii | Pipeline otomatis ≥8 minggu tanpa kegagalan tak tertangani | SEBAGIAN | `tools/perbarui.py` lolos uji kesetaraan (99,4% tanggal identik); workflow `perbarui.yml` **dijadwalkan tiap Senin 03:00 UTC sejak 2026-12-21**; hitungan 8 minggu dimulai dari run terjadwal pertama yang sukses | ± 8 minggu setelah run sukses pertama |
 | viii | Lisensi dan ketentuan basemap/data ditinjau | SEBAGIAN | atribusi di README dan dashboard; **ketentuan tile Esri belum ditinjau** | Pengguna |
 | ix | Privasi lokasi petani | SEBAGIAN | dashboard hanya menampilkan sel 200 m dari masker; data lapangan tidak diunggah (`lapangan/data/` di `.gitignore`) | berlanjut |
 | x | Tinjauan sejawat independen | BELUM | cari 1–2 peninjau (akademisi/BRIN/BPS/dinas) | Pengguna |

@@ -1,10 +1,11 @@
-name: Perbarui data dashboard (manual)
+name: Perbarui data dashboard
 
-# Dijalankan MANUAL dari tab Actions. Penjadwalan mingguan sengaja belum diaktifkan; lihat KESIAPAN_PUBLIK.md butir vii.
-# Untuk menjadwalkan (hanya setelah disetujui pemilik repositori), tambahkan di bawah "on:":
-#   schedule:
-#     - cron: "0 3 * * 1"   # tiap Senin 03:00 UTC
+# Berjalan tiap Senin 03:00 UTC dan bisa dijalankan manual dari tab Actions.
+# Pengaman di tools/perbarui.py: tidak menulis bila <90% item terbaca, tidak ada pengamatan baru,
+# atau sel berevent turun drastis. Hasil uji kesetaraan: VALIDASI_DATA.md.
 on:
+  schedule:
+    - cron: "0 3 * * 1"
   workflow_dispatch:
     inputs:
       paksa:
