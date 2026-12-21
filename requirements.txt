@@ -1,0 +1,10 @@
+# Paket yang dipakai skrip di tools/ (diuji dengan Python 3.12 di Windows 11; versi di komentar adalah yang dipakai saat pengujian)
+numpy>=2.0            # 2.5.5
+scipy>=1.13           # 1.18.1
+rasterio>=1.4         # 1.5.2
+pystac-client>=0.8    # 0.9.1
+planetary-computer>=1.0   # 1.0.0
+openpyxl>=3.1         # 3.1.5   (tools/buat_xlsform.py)
+pyxform>=4.0          # 5.0.0   (hanya untuk memvalidasi formulir lapangan: xls2xform)
+pillow>=10.0          # 13.0.0  (sebagian skrip eksplorasi lama)
+# Workflow GitHub Actions perbarui.yml hanya memasang: numpy scipy rasterio pystac-client planetary-computer

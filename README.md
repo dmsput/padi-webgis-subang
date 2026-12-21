@@ -6,6 +6,8 @@ Dibuat: 2026-12-21. Status: **prototipe eksplorasi; gerbang G0 dan G1 belum lulu
 
 **Dashboard (GitHub Pages):** https://dmsput.github.io/padi-webgis-subang/ — diterbitkan otomatis dari folder `webgis/` oleh workflow `.github/workflows/pages.yml`.
 
+**Ingin meneruskan proyek ini?** Silakan **fork**. Panduan serah-terima, langkah memasang dashboard sendiri, pekerjaan terbuka, dan aturan yang harus dijaga ada di [`MENERUSKAN.md`](MENERUSKAN.md); cara berkontribusi di [`CONTRIBUTING.md`](CONTRIBUTING.md); dependensi Python di `requirements.txt`.
+
 ## Tujuan
 1. Webgis usia dan fase padi sawah Kabupaten Subang (pembaruan 6–12 hari; usia dihitung harian dari tanggal tanam terdeteksi).
 2. Tahap lanjut: prakiraan produktivitas tingkat kecamatan, hanya jika data ubinan tersedia.
@@ -13,7 +15,7 @@ Dibuat: 2026-12-21. Status: **prototipe eksplorasi; gerbang G0 dan G1 belum lulu
 ## Prinsip integritas (berlaku untuk semua tahap)
 1. **Tidak ada klaim tanpa sumber primer yang sudah dibaca.** Status klaim dicatat di `VALIDASI_TEORI.md`.
 2. **Data uji independen dikunci sebelum modeling.** Tidak boleh dipakai untuk menyetel parameter. Pemisahan latih/uji dilakukan per lokasi (blok spasial) dan per musim, bukan acak.
-3. **Kriteria lulus/gagal ditulis sebelum hasil dilihat** (pra-registrasi, lihat `VALIDASI_DATA.md` bagian 5).
+3. **Kriteria lulus/gagal ditulis sebelum hasil dilihat** (pra-registrasi, lihat `PRAREGISTRASI.md`).
 4. **Semua hasil dilaporkan, termasuk yang buruk.** Setiap run dicatat (versi kode, versi data, parameter, seed).
 5. **Dapat direplikasi:** kode di git, data diambil dari katalog terbuka dengan kueri yang tersimpan.
 

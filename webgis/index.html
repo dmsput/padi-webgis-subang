@@ -110,9 +110,10 @@
     <li>Radar: Contains modified Copernicus Sentinel data (2025–2026), via Microsoft Planetary Computer.</li>
     <li>Masker sawah: SEA-Rice-Ci10 (CC BY 4.0). Tutupan lahan: ESA WorldCover 2021 (CC BY 4.0).</li>
     <li>Basemap: Esri World Imagery dan OpenStreetMap.</li>
-    <li><a href="https://github.com/dmsput/padi-webgis-subang" target="_blank" rel="noopener">Kode dan dokumen validasi</a> ·
-        <a href="https://github.com/dmsput/padi-webgis-subang/blob/main/KESIAPAN_PUBLIK.md" target="_blank" rel="noopener">Status kesiapan</a> ·
-        <a href="https://github.com/dmsput/padi-webgis-subang/issues/new" target="_blank" rel="noopener">Laporkan galat</a></li>
+    <li><a id="l-repo" href="https://github.com/dmsput/padi-webgis-subang" target="_blank" rel="noopener">Kode dan dokumen validasi</a> ·
+        <a id="l-kes" href="https://github.com/dmsput/padi-webgis-subang/blob/main/KESIAPAN_PUBLIK.md" target="_blank" rel="noopener">Status kesiapan</a> ·
+        <a id="l-isu" href="https://github.com/dmsput/padi-webgis-subang/issues/new/choose" target="_blank" rel="noopener">Laporkan galat</a></li>
+    <li><a id="l-fork" href="https://github.com/dmsput/padi-webgis-subang/blob/main/MENERUSKAN.md" target="_blank" rel="noopener">Ingin meneruskan proyek ini? Fork dan panduannya</a></li>
   </ul>
 </aside>
 
@@ -133,6 +134,14 @@ function layout() {
 layout(); addEventListener('resize', layout);
 const drawer = $('drawer');
 const buka = () => drawer.classList.add('open'), tutup = () => drawer.classList.remove('open');
+// tautan repositori mengikuti fork: bila disajikan di <akun>.github.io/<repo>/, pakai akun dan repo itu
+(() => {
+  const mm = location.hostname.match(/^([^.]+)\.github\.io$/), nm = location.pathname.split('/')[1];
+  if (!mm || !nm) return;
+  const gh = `https://github.com/${mm[1]}/${nm}`;
+  $('l-repo').href = gh; $('l-kes').href = gh + '/blob/main/KESIAPAN_PUBLIK.md';
+  $('l-isu').href = gh + '/issues/new/choose'; $('l-fork').href = gh + '/blob/main/MENERUSKAN.md';
+})();
 $('btnInfo').onclick = () => drawer.classList.toggle('open'); $('more').onclick = buka; $('dx').onclick = tutup;
 if (innerWidth < 760) $('legend').removeAttribute('open');
 
