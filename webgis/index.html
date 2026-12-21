@@ -28,6 +28,8 @@
   #legend:not([open]) summary::after { content:"▸"; }
   .row { display:flex; align-items:center; gap:8px; margin:5px 0; }
   .sw { width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.25); flex:none; }
+  label.tg { display:block; margin-top:8px; padding-top:7px; border-top:1px solid var(--line); font-size:12.5px; cursor:pointer; }
+  .hs { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-3px; margin-right:6px; border:1px solid rgba(0,0,0,.25); }
   .row .n { margin-left:auto; color:var(--mut); font-variant-numeric:tabular-nums; }
   .sub { color:var(--mut); font-size:12px; margin-top:6px; line-height:1.35; }
   #cell { position:fixed; right:12px; bottom:28px; z-index:1000; width:330px; max-height:calc(100vh - 150px); overflow:auto; padding:12px 14px; display:none; }
@@ -75,6 +77,8 @@
   <summary>Hari sejak tanda penggenangan</summary>
   <div id="leg"></div>
   <div class="sub" id="legsub"></div>
+  <label class="tg"><input id="tg" type="checkbox"> Tampilkan lahan yang tidak dianalisis</label>
+  <div id="tgleg" class="sub" style="display:none"></div>
 </details>
 
 <div id="cell" class="card" aria-live="polite">
@@ -92,7 +96,7 @@
     <li>Belum ada data lapangan. Galat dan selang kepercayaan <b>belum diketahui</b>.</li>
     <li>Satu kotak ≈ 200 m dan bisa memuat beberapa petak.</li>
     <li>Cakupan hanya inti Subang (±33×33 km, dataran utara), bukan seluruh kabupaten.</li>
-    <li>Masker sawah sementara (SEA-Rice 2021) belum diuji akurasinya; kotak berisi permukiman atau pohon bisa ikut tampil.</li>
+    <li>Masker sawah sementara (SEA-Rice 2021) belum diuji akurasinya. <b>Banyak sawah tidak tercakup:</b> dari ±13.900 kotak berupa lahan pertanian menurut tutupan lahan, hanya ±5.500 (39%) yang dianalisis dan ditampilkan. Sisanya campuran (disaring) atau tidak ada di peta sawah. Centang &ldquo;Tampilkan lahan yang tidak dianalisis&rdquo; di legenda untuk melihatnya.</li>
   </ul>
   <h2>Pengaturan tampilan</h2>
   <label>Fraksi padi minimum: <b id="vf">90</b>%<input id="rf" type="range" min="50" max="100" step="5" value="90"></label>
@@ -135,6 +139,8 @@ if (innerWidth < 760) $('legend').removeAttribute('open');
 (async () => {
   const D = await (await fetch('sel.json')).json();
   const m = D.meta, S = D.sel;
+  // lahan yang tampak cropland (WorldCover) tetapi tidak masuk masker SEA-Rice; daftar statis, boleh tidak ada
+  const LUAR = new Set(await fetch('tak_tercakup.json').then(r => r.ok ? r.json() : null).then(j => j ? j.idx : []).catch(() => []));
   const lon0 = m.core[0], latTop = m.core[3], cell = m.cell, NR = m.nr, NC = m.nc;
   const map = L.map('map', {zoomControl:true}).setView([(m.core[1]+m.core[3])/2, (m.core[0]+m.core[2])/2], 11);
   const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'&copy; OpenStreetMap'});
@@ -163,19 +169,32 @@ if (innerWidth < 760) $('legend').removeAttribute('open');
     const fmin = +$('rf').value, cb = $('cb').checked;
     $('vf').textContent = fmin;
     const g = off.getContext('2d'); g.clearRect(0, 0, off.width, off.height);
-    const hit = {0:0,1:0,2:0,3:0,4:0,5:0}; let tot = 0;
+    const hit = {0:0,1:0,2:0,3:0,4:0,5:0}; let tot = 0, nT = 0;
+    const tampilTg = $('tg').checked;
+    const arsir = (p, rgb) => {                       // arsiran diagonal pada satu kotak
+      const rr = Math.floor(p/NC), c = p % NC, x = c*SC, y = rr*SC;
+      g.fillStyle = `rgba(${rgb},.28)`; g.fillRect(x, y, SC, SC);
+      g.strokeStyle = `rgba(${rgb},.95)`; g.lineWidth = 1.2; g.beginPath();
+      g.moveTo(x, y+SC); g.lineTo(x+SC, y); g.moveTo(x, y+SC/2); g.lineTo(x+SC/2, y); g.moveTo(x+SC/2, y+SC); g.lineTo(x+SC, y+SC/2); g.stroke();
+    };
+    if (tampilTg) for (const p of LUAR) arsir(p, '236,72,153');
     for (const key in S) {
-      const r = S[key]; if (!lolos(r, fmin, cb)) continue;
+      const r = S[key];
+      if (!lolos(r, fmin, cb)) { nT++; if (tampilTg) arsir(+key, '255,159,26'); continue; }
       const p = +key, rr = Math.floor(p/NC), c = p % NC, w = RGB[r.k];
       g.fillStyle = `rgba(${w[0]},${w[1]},${w[2]},${ALFA[r.k]})`; g.fillRect(c*SC, rr*SC, SC, SC); hit[r.k]++; tot++;
     }
     ov.setUrl(off.toDataURL());
+    const tgl = $('tgleg'); tgl.style.display = tampilTg ? 'block' : 'none';
+    tgl.innerHTML = `<div class="row"><span class="hs" style="background:rgba(255,159,26,.5)"></span><span>Sawah campuran, disaring</span><span class="n">${nT.toLocaleString('id-ID')}</span></div>
+      <div class="row"><span class="hs" style="background:rgba(236,72,153,.6)"></span><span>Cropland di luar masker padi</span><span class="n">${LUAR.size.toLocaleString('id-ID')}</span></div>
+      <div class="sub">Dua jenis ini <b>tidak dianalisis</b>: kotaknya campuran (sawah dengan permukiman, pohon, atau lahan lain) atau tidak ada di peta sawah sementara. Cropland menurut tutupan lahan belum tentu sawah.</div>`;
     $('leg').innerHTML = [1,2,3,4,5,0].map(k =>
       `<div class="row"><span class="sw" style="background:${WARNA[k]}"></span><span>${NAMA[k]}</span><span class="n">${hit[k].toLocaleString('id-ID')}</span></div>`).join('');
     $('legsub').textContent = `${tot.toLocaleString('id-ID')} kotak ditampilkan (≈200 m). Klik kotak untuk detail.`;
     $('cnt').textContent = `Kotak ditampilkan: ${tot.toLocaleString('id-ID')} dari ${tot0.toLocaleString('id-ID')}. Kotak dengan fraksi padi <90% sering tidak terdeteksi karena petak bercampur.`;
   }
-  $('rf').addEventListener('input', render); $('cb').addEventListener('change', render);
+  $('rf').addEventListener('input', render); $('cb').addEventListener('change', render); $('tg').addEventListener('change', render);
   render();
 
   // grafik
@@ -205,9 +224,17 @@ if (innerWidth < 760) $('legend').removeAttribute('open');
     if (mark) map.removeLayer(mark);
     mark = L.rectangle([[latTop-(rr+1)*cell, lon0+c*cell],[latTop-rr*cell, lon0+(c+1)*cell]], {color:'#fff', weight:2.5, fill:false, interactive:false}).addTo(map);
     const box = $('cbody'); $('cell').style.display = 'block';
-    if (!rec) { box.innerHTML = `<div class="lbl">Kotak ini bukan padi menurut masker sementara, atau datanya kurang dari 15 pengamatan.</div>`; return; }
+    if (!rec) {
+      box.innerHTML = LUAR.has(rr*NC+c)
+        ? `<div class="big" style="font-size:18px">Tidak dianalisis</div><div class="lbl" style="margin-top:6px">Kotak ini berupa lahan pertanian (cropland) menurut ESA WorldCover 2021, tetapi <b>tidak masuk peta sawah sementara</b> (SEA-Rice-Ci10, kurang dari 50% piksel padi), sehingga tidak dihitung. Bisa jadi sawah yang terlewat, bisa juga lahan tanam lain atau bera. Belum diverifikasi di lapangan.</div>`
+        : `<div class="lbl">Kotak ini bukan lahan pertanian menurut tutupan lahan, atau datanya kurang dari 15 pengamatan.</div>`;
+      return;
+    }
     const ud = Math.round((Date.parse(m.hari_ini) - Date.parse(rec.ultimo)) / 864e5);
-    box.innerHTML = `
+    const alasan = []; if (rec.f < +$('rf').value) alasan.push(`fraksi padi ${rec.f}% (di bawah ${$('rf').value}%)`);
+    if ($('cb').checked && rec.b > 10) alasan.push(`permukiman ${rec.b}%`); if ($('cb').checked && rec.t > 10) alasan.push(`pohon ${rec.t}%`);
+    const sembunyi = alasan.length ? `<div class="note" style="margin:0 0 8px">Kotak ini <b>disaring dari peta</b> karena campuran: ${alasan.join(', ')}. Angka di bawah kurang andal untuk satu petak.</div>` : '';
+    box.innerHTML = sembunyi + `
       <div class="lbl"><span class="sw" style="background:${WARNA[rec.k]};display:inline-block;vertical-align:-2px"></span> ${NAMA[rec.k]}</div>
       ${rec.evh != null
         ? `<div class="big">${rec.evh} hari</div><div class="lbl">sejak tanda penggenangan terakhir (${tglID(rec.ev)})</div>`

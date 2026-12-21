@@ -231,3 +231,12 @@ Minimum retrospektif: 2,12 (3 dB) dan 1,87 (4 dB) per sel.
 
 ### Pipeline pembaruan otomatis: uji kesetaraan (2026-12-21)
 `tools/perbarui.py` (hitung ulang seluruh deret untuk 9.933 sel dari katalog terbuka, 103 pengamatan, 0 gagal; ±60 menit di komputer lokal) dibandingkan dengan `webgis/sel.json` yang sudah terbit (`tools/perbarui_bandingkan.py`): sel sama 9.933; tanggal penanda identik 99,4%; selisih ≤6 hari 99,7%; kelas sama 99,8%; berevent hanya di salah satu: 5 sel (berevent 6.669 lama vs 6.664 baru), maks selisih tanggal 300 hari pada kasus tepi. **Dinilai setara.** Workflow `perbarui.yml` dijadwalkan tiap Senin 03:00 UTC (≥8 minggu tanpa kegagalan diperlukan untuk syarat operasional vii). Pengaman: batal bila <90% item terbaca, bila tidak ada pengamatan baru, atau bila sel berevent turun <50%.
+
+### Sawah yang tidak tercakup grid dashboard (2026-12-21)
+Laporan pengguna: beberapa lahan yang tampak sawah di citra tidak berwarna. Diukur dengan `tools/cek_omisi_masker.py` (grid 167×167 sel 200 m; fraksi SEA-Rice, cropland WorldCover 2021 kelas 40, crops IO-LULC 2021 kelas 5). Eksplorasi; tutupan lahan bukan kebenaran lapangan.
+- Sel mayoritas cropland (WorldCover ≥50%): **13.852**; yang tampil di dashboard (filter bawaan): **5.460 (39%)**.
+- Yang tidak tampil: (a) **4.324** ada di masker SEA tetapi tersaring (fraksi padi <90%, permukiman/pohon >10%); (b) **4.068** tidak masuk masker (fraksi SEA <50%; 3.062 punya 0<f<0,5, median 0,24; hanya 511 tanpa piksel SEA sama sekali; 3.520 juga crops ≥50% menurut IO-LULC).
+- Sel tampil yang bukan cropland menurut WorldCover: 2 (0%). Jadi masalahnya **cakupan (omisi), bukan salah-tampil**.
+- Penyebab teknis: deret VH tiap sel dirata-ratakan dari **semua** piksel 200 m (`Resampling.average`), bukan hanya piksel padi, sehingga sel campuran terencerkan; pada uji skala sel, sel fraksi <70% hanya 6% yang berpenanda. Karena itu masker dan filter dipertahankan di 200 m. Cropland ≠ padi (ada palawija, bera); angka 13.852 adalah batas atas kasar.
+- Perbaikan dashboard: kotak pilihan "Tampilkan lahan yang tidak dianalisis" (arsiran oranye = campuran tersaring; magenta = cropland di luar masker, daftar statis `webgis/tak_tercakup.json`); kartu kotak menyebut alasan; panel Info menyebut 39%; tepi kotak dipertajam. **Belum** memperbaiki cakupan itu sendiri.
+- Opsi perbaikan nyata (belum dikerjakan; butuh amandemen pra-registrasi dan kalibrasi ulang D): rata-rata VH hanya pada piksel padi 10 m di dalam sel (bukan seluruh sel), atau analisis tingkat petak dengan batas LBS.
